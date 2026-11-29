@@ -19,12 +19,22 @@ import { resolveActiveIconSkins, type ThemeProfile } from "@/lib/theme-types";
 import { hasPendingMcpOAuthCallback } from "@/lib/mcp-oauth-state";
 import { shouldRequestPwaFullscreen } from "@/lib/pwa-display-mode";
 import { isPhoneShellMobile } from "@/lib/shell-layout-mode";
+import { resolveUserIdentity } from "@/lib/settings-storage";
+import { DEFAULT_SEED_USER_NAME } from "@/lib/seed-pack";
 
 const TEXT = {
   loading: "\u52A0\u8F7D\u4E2D...",
 };
 
-function SplashScreen({ ready = false, onEnter }: { ready?: boolean; onEnter?: () => void }) {
+function SplashScreen({
+  ready = false,
+  userName,
+  onEnter,
+}: {
+  ready?: boolean;
+  userName?: string;
+  onEnter?: () => void;
+}) {
   return (
     <main className="app-root splash-root">
       <section
@@ -34,7 +44,7 @@ function SplashScreen({ ready = false, onEnter }: { ready?: boolean; onEnter?: (
         <div className="phone-case">
           <div className="phone-frame">
             <div className="phone-shell splash-phone-screen">
-              <SplashAnimation />
+              <SplashAnimation userName={userName} />
               <button
                 type="button"
                 className={ready ? "splash-enter-button splash-enter-button-show" : "splash-enter-button"}
@@ -104,6 +114,7 @@ async function prepareDesktopThemeForFirstPaint(): Promise<PreparedDesktopTheme>
 export function MainApp() {
   const [preparedDesktopTheme, setPreparedDesktopTheme] = useState<PreparedDesktopTheme | null>(null);
   const [hydrated, setHydrated] = useState(false);
+  const [splashUserName, setSplashUserName] = useState<string | undefined>(undefined);
   const [splashDismissed, setSplashDismissed] = useState(false);
 
   useEffect(() => {
@@ -134,6 +145,8 @@ export function MainApp() {
       }
 
       if (cancelled) return;
+      const resolvedName = resolveUserIdentity()?.name?.trim();
+      setSplashUserName(resolvedName && resolvedName !== DEFAULT_SEED_USER_NAME ? resolvedName : undefined);
       setPreparedDesktopTheme(nextPreparedTheme);
       setHydrated(true);
       startAutoBackupLoop();
@@ -170,7 +183,7 @@ export function MainApp() {
   }, []);
 
   return !splashDismissed ? (
-    <SplashScreen ready={hydrated} onEnter={() => setSplashDismissed(true)} />
+    <SplashScreen ready={hydrated} userName={splashUserName} onEnter={() => setSplashDismissed(true)} />
   ) : (
     <main className="app-root">
       <MusicProvider>

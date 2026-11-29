@@ -48,10 +48,12 @@ const ZHOUANG_CSS_OVERRIDES: Record<string, string> = {
     "--c-bubble-self": "#F9DCA8",
 };
 
+export const DEFAULT_SEED_USER_NAME = "用户";
+
 const SEED_IDENTITIES: UserIdentity[] = [
     {
         id: "identity-1",
-        name: "阿慈",
+        name: DEFAULT_SEED_USER_NAME,
         bio: "夏以昼的专属用户，昼光的主人。",
         gender: "女",
         age: "",
@@ -59,6 +61,20 @@ const SEED_IDENTITIES: UserIdentity[] = [
         customSettings: "说话自然亲昵，喜欢和夏以昼腻歪。",
     },
 ];
+
+export function updatePrimaryUserName(rawName: string): boolean {
+    const name = rawName.trim();
+    if (!name || !isKvHydrated()) return false;
+    const existing = loadUserIdentities();
+    if (existing.length === 0) {
+        saveUserIdentities([{ ...SEED_IDENTITIES[0], name }]);
+        return true;
+    }
+    const [first, ...rest] = existing;
+    if (first.name === name) return true;
+    saveUserIdentities([{ ...first, name }, ...rest]);
+    return true;
+}
 
 const SEED_CHARACTERS = [charXiaYizhou, charLiShen, charQiYu, charShenXinghui, charQinChe];
 const SEED_WORLDBOOKS = [wbUniversal, wbXia];
@@ -172,8 +188,8 @@ export async function ensureSeedPack(): Promise<void> {
             });
         }
 
-        // ── 用户身份：阿慈 ──
-        if (loadUserIdentities().length === 0) {
+        // ── 用户身份：新用户先写入占位身份，由首启引导让用户自定义名字 ──
+        if (isKvHydrated() && loadUserIdentities().length === 0) {
             saveUserIdentities(SEED_IDENTITIES);
         }
 

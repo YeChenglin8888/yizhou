@@ -2,6 +2,9 @@
 
 import { useState, type ReactNode } from "react";
 import { BookOpen, ChevronLeft, ChevronRight, DatabaseBackup, Home, KeyRound, PartyPopper, Smartphone, X } from "lucide-react";
+import { Input } from "@/components/ui/form";
+import { resolveUserIdentity } from "@/lib/settings-storage";
+import { DEFAULT_SEED_USER_NAME, updatePrimaryUserName } from "@/lib/seed-pack";
 
 export const ONBOARDING_FLAG_KEY = "pneuma_onboarding_v1";
 
@@ -95,9 +98,28 @@ export function OnboardingGuide({ open, onClose, autoMarkSeen = true }: {
     autoMarkSeen?: boolean;
 }) {
     const [step, setStep] = useState(0);
+    const showNameInput = autoMarkSeen;
+    const [nameInput, setNameInput] = useState(() => {
+        const current = resolveUserIdentity()?.name?.trim() ?? "";
+        return current && current !== DEFAULT_SEED_USER_NAME ? current : "";
+    });
     if (!open) return null;
 
+    const commitName = () => {
+        if (!showNameInput) return;
+        const trimmed = nameInput.trim();
+        if (trimmed) {
+            updatePrimaryUserName(trimmed);
+        }
+    };
+
+    const handleNext = () => {
+        if (step === 0) commitName();
+        setStep(s => s + 1);
+    };
+
     const finish = () => {
+        commitName();
         if (autoMarkSeen) markOnboardingSeen();
         onClose();
     };
@@ -117,6 +139,27 @@ export function OnboardingGuide({ open, onClose, autoMarkSeen = true }: {
                 <div className="onb-icon-row">{current.icon}</div>
                 <h3 className="onb-title">{current.title}</h3>
                 <div className="onb-body">{current.body}</div>
+                {step === 0 && showNameInput && (
+                    <div className="onb-name-box">
+                        <label className="onb-name-label" htmlFor="onb-user-name">
+                            希望他们怎么称呼你？
+                        </label>
+                        <Input
+                            id="onb-user-name"
+                            value={nameInput}
+                            onChange={(e) => setNameInput(e.target.value)}
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                    e.preventDefault();
+                                    handleNext();
+                                }
+                            }}
+                            placeholder="输入你的名字（可随时在设置中修改）"
+                            maxLength={24}
+                            autoComplete="nickname"
+                        />
+                    </div>
+                )}
                 <div className="onb-dots">
                     {STEPS.map((_, i) => (
                         <span key={i} className={"onb-dot" + (i === step ? " onb-dot-active" : "")} />
@@ -135,7 +178,7 @@ export function OnboardingGuide({ open, onClose, autoMarkSeen = true }: {
                             <BookOpen size={15} /> 开始使用
                         </button>
                     ) : (
-                        <button className="ui-btn ui-btn-primary" onClick={() => setStep(s => s + 1)}>
+                        <button className="ui-btn ui-btn-primary" onClick={handleNext}>
                             下一步 <ChevronRight size={15} />
                         </button>
                     )}

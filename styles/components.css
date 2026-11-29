@@ -6334,6 +6334,19 @@ html.phone-shell-mobile .ui-card-delete { opacity: 1; }
   color: var(--c-text-muted);
 }
 
+.onb-name-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+
+.onb-name-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--c-text-title);
+}
+
 .onb-dots {
   display: flex;
   justify-content: center;

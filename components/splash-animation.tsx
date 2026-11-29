@@ -75,7 +75,7 @@ function drawBalloonPath(ctx: CanvasRenderingContext2D, cx: number, cy: number, 
   ctx.closePath();
 }
 
-export function SplashAnimation() {
+export function SplashAnimation({ userName }: { userName?: string }) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -604,7 +604,9 @@ export function SplashAnimation() {
       <canvas ref={canvasRef} className="splash-animation-canvas" />
       <div className="splash-animation-grain" />
       <div className="splash-animation-corner">昼光 / 1.0</div>
-      <div className="splash-animation-corner splash-animation-corner-right">for 阿慈</div>
+      <div className="splash-animation-corner splash-animation-corner-right">
+        {userName ? `for ${userName}` : "for you"}
+      </div>
     </div>
   );
 }
